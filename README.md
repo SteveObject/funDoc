@@ -1,18 +1,46 @@
 # FunDoc
 
-FunDoc 为 Spring MVC 项目提供嵌入式 OpenAPI 文档页面。三个 Starter 共用一套 Vue 3 页面。接口和数据模型支持用同一个注解声明多级目录。
+FunDoc 是面向 Spring MVC 项目的 OpenAPI 文档与接口调试工具。它通过 Starter 嵌入应用，支持 Spring Boot 2、3、4，并可浏览 OpenAPI 3.0、3.1 和 3.2 文档。
 
-## 在 Java 项目中接入
+## 快速接入
 
-在仓库根目录执行 `mvn install`，然后在业务项目添加对应依赖。构建需要 Maven 3.9+、JDK 21 和 Node.js 20.19+ 或 22.12+。
+FunDoc `0.1.0` 已发布到 Maven Central。按项目的 Spring Boot 版本选择一个 Starter。
 
-| Spring Boot | FunDoc 依赖 | 当前基线 | 商城样例已验证的 JDK |
+| Spring Boot | Maven artifactId | 商城样例使用的 Spring Boot | 商城样例已验证的 JDK |
 | --- | --- | --- | --- |
-| 2 | `io.github.steveobject.fundoc:fundoc-spring-boot2-starter:0.1.0-SNAPSHOT` | Boot 2.7.18 | 8、21 |
-| 3 | `io.github.steveobject.fundoc:fundoc-spring-boot3-starter:0.1.0-SNAPSHOT` | Boot 3.5.16 | 21、25 |
-| 4 | `io.github.steveobject.fundoc:fundoc-spring-boot4-starter:0.1.0-SNAPSHOT` | Boot 4.0.10 | 21、25 |
+| 2 | `fundoc-spring-boot2-starter` | 2.7.18 | 8、21 |
+| 3 | `fundoc-spring-boot3-starter` | 3.5.16 | 21、25 |
+| 4 | `fundoc-spring-boot4-starter` | 4.0.10 | 21、25 |
 
-在开发环境的 `application.properties` 中设置 `fundoc.enabled=true`，启动后访问 `/fundoc/`。工作台默认读取 `springdoc.api-docs.path` 指定的地址，默认值为 `/v3/api-docs`。也可以用 `fundoc.spec-url` 选择其他规范，或添加文档源。
+以 Spring Boot 3 为例，在业务项目的 `pom.xml` 中添加以下依赖。
+
+```xml
+<dependency>
+    <groupId>io.github.steveobject.fundoc</groupId>
+    <artifactId>fundoc-spring-boot3-starter</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
+在开发环境的 `application.properties` 中启用文档页面。
+
+```properties
+fundoc.enabled=true
+```
+
+启动应用后访问 `/fundoc/`。FunDoc 默认读取 `/v3/api-docs`，并跟随项目的 `springdoc.api-docs.path` 配置。启用接口调试时，再设置 `fundoc.debug.enabled=true`。
+
+## 主要功能
+
+- **接口和数据模型分栏**。用 `@FundocFolder` 在 Controller、方法或数据模型上声明多级目录。
+- **多个文档源**。自动发现 Springdoc 的 `GroupedOpenApi` 分组，也可加载已有的 OpenAPI JSON 或 YAML 文档。
+- **泛型响应示例**。按 Controller 的实际返回类型组合响应，可展示 `ApiResult<OrderInfo>` 或其他自定义包装类型的 JSON 示例。
+- **HTTP 和 SSE 调试**。编辑请求参数、请求头和请求体，查看响应或逐条接收 SSE 事件。
+- **本地环境配置**。为测试、生产等环境设置前置 URL、环境变量和全局参数，浏览器会保存各环境最近一次成功的请求参数和响应。
+
+## 配置文档源
+
+可用 `fundoc.spec-url` 指定默认文档，也可添加其他文档源。
 
 ```properties
 fundoc.sources[0].name=OpenAPI 3.2
@@ -40,7 +68,7 @@ Spring Boot 2 导入 `org.springdoc.core.GroupedOpenApi`。Spring Boot 3 和 4 �
 
 ## 运行商城示例
 
-在仓库根目录选择宿主版本构建。每组命令会启动一个应用，商城样例默认使用 28080 端口。
+源码构建需要 Maven 3.9+、JDK 21 和 Node.js 20.19+ 或 22.12+。从仓库根目录选择一组命令运行，商城示例默认使用 28080 端口。
 
 ```sh
 mvn -pl fundoc-example-mall -am -Pboot2 package
@@ -83,8 +111,6 @@ FunDoc Starter 从 Controller 的返回类型识别泛型包装。「查询订�
 
 - **新增类目**。选中 `POST /categories`，在「调试」的 Body 编辑 `name`，发送后查看状态码、耗时、响应体及响应头。
 - **类目事件流**。选中 `GET /categories/events`，可以在 Query 编辑 `scope`。发送后，事件面板逐条显示类型、ID 和内容，可点击「停止」取消。
-
-请求编辑与响应读取分开实现，后续 WebSocket 可接入独立的连接和消息发送逻辑，并复用事件展示。
 
 ## 许可证
 
