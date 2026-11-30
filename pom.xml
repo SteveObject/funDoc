@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>io.github.steveobject.fundoc</groupId>
+    <artifactId>fundoc-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>FunDoc</name>
+    <description>Embedded OpenAPI documentation and API debugging for Spring Boot applications.</description>
+    <url>https://github.com/SteveObject/funDoc</url>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <id>SteveObject</id>
+            <name>SteveObject</name>
+            <url>https://github.com/SteveObject</url>
+        </developer>
+    </developers>
+    <scm child.scm.connection.inherit.append.path="false"
+         child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
+        <connection>scm:git:https://github.com/SteveObject/funDoc.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/SteveObject/funDoc.git</developerConnection>
+        <url>https://github.com/SteveObject/funDoc</url>
+    </scm>
+
+    <modules>
+        <module>fundoc-ui</module>
+        <module>fundoc-webmvc</module>
+        <module>fundoc-spring-boot2-starter</module>
+        <module>fundoc-spring-boot3-starter</module>
+        <module>fundoc-spring-boot4-starter</module>
+        <module>fundoc-example-mall</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>8</maven.compiler.release>
+        <boot2.version>2.7.18</boot2.version>
+        <boot3.version>3.5.16</boot3.version>
+        <boot4.version>4.0.10</boot4.version>
+        <springdoc1.version>1.8.0</springdoc1.version>
+        <springdoc2.version>2.10.1</springdoc2.version>
+        <springdoc3.version>3.0.3</springdoc3.version>
+    </properties>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                    <configuration>
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
+                </plugin>
+                <plugin>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>3.4.2</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

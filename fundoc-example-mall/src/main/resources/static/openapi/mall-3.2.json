@@ -1,0 +1,200 @@
+{
+  "openapi": "3.2.1",
+  "info": {
+    "title": "商城 API",
+    "version": "1.0.0",
+    "description": "商城商品与类目管理接口"
+  },
+  "tags": [
+    {
+      "name": "商城"
+    },
+    {
+      "name": "商品管理",
+      "parent": "商城"
+    },
+    {
+      "name": "类目管理",
+      "parent": "商品管理"
+    },
+    {
+      "name": "订单管理",
+      "parent": "商城"
+    }
+  ],
+  "paths": {
+    "/categories": {
+      "post": {
+        "operationId": "createCategory",
+        "summary": "新增类目",
+        "description": "按名称新增一个商品类目，返回该类目的编号与名称。",
+        "tags": [
+          "类目管理"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": { "name": "家用电器" },
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "类目已创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories/events": {
+      "get": {
+        "operationId": "categoryEvents",
+        "summary": "类目事件流",
+        "description": "分三次推送类目同步进度，推送完成后关闭连接。",
+        "tags": ["类目管理"],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "事件中的类目来源",
+            "schema": { "type": "string", "default": "商城" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "类目同步事件",
+            "content": {
+              "text/event-stream": { "schema": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderNo}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "查询订单",
+        "tags": ["订单管理"],
+        "parameters": [
+          { "name": "orderNo", "in": "path", "required": true, "description": "订单编号", "schema": { "type": "string" }, "example": "ORD-111222" }
+        ],
+        "responses": {
+          "200": {
+            "description": "订单详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ApiResult" },
+                    { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/OrderInfo" } } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderNo}/summary": {
+      "get": {
+        "operationId": "getOrderSummary",
+        "summary": "查询订单摘要",
+        "x-fundoc-folder": "商城/订单管理/摘要",
+        "tags": ["订单管理"],
+        "parameters": [
+          { "name": "orderNo", "in": "path", "required": true, "description": "订单编号", "schema": { "type": "string" }, "example": "ORD-111222" }
+        ],
+        "responses": {
+          "200": {
+            "description": "订单摘要",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/R" },
+                    { "type": "object", "properties": { "result": { "$ref": "#/components/schemas/OrderInfo" } } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateCategoryRequest": {
+        "x-fundoc-folder": "商城/商品管理/类目管理",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "类目名称",
+            "example": "家用电器"
+          }
+        }
+      },
+      "ApiResult": {
+        "x-fundoc-folder": "通用/响应包装",
+        "type": "object",
+        "description": "通用响应包装",
+        "required": ["code", "msg", "data"],
+        "properties": {
+          "code": { "type": "integer", "description": "业务状态码", "example": 0 },
+          "msg": { "type": "string", "description": "响应消息", "example": "success" },
+          "data": { "description": "业务数据，具体类型由接口指定" }
+        }
+      },
+      "R": {
+        "x-fundoc-folder": "通用/响应包装",
+        "type": "object",
+        "description": "订单摘要响应包装",
+        "properties": {
+          "status": { "type": "integer", "description": "业务状态码", "example": 200 },
+          "message": { "type": "string", "description": "响应消息", "example": "OK" },
+          "result": { "description": "摘要数据，具体类型由接口指定" }
+        }
+      },
+      "OrderInfo": {
+        "x-fundoc-folder": "商城/订单管理",
+        "type": "object",
+        "description": "订单信息",
+        "properties": {
+          "orderNo": { "type": "string", "description": "订单编号", "example": "ORD-111222" },
+          "prodcutName": { "type": "string", "description": "商品名称", "example": "xxx" }
+        }
+      },
+      "Category": {
+        "x-fundoc-folder": "商城/商品管理/类目管理",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "类目编号",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "类目名称",
+            "example": "家用电器"
+          }
+        }
+      }
+    }
+  }
+}
